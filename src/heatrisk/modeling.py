@@ -61,9 +61,14 @@ def _boosting(seed: int) -> Pipeline:
 def _conformal_radius(residuals: np.ndarray, coverage: float) -> float:
     if not 0.0 < coverage < 1.0:
         raise ValueError("Coverage must lie strictly between zero and one")
+    residuals = np.asarray(residuals, dtype=float)
+    if residuals.ndim != 1 or not len(residuals) or not np.isfinite(residuals).all():
+        raise ValueError("Nonempty finite one-dimensional residuals required")
     n = len(residuals)
-    level = min(1.0, np.ceil((n + 1) * coverage) / n)
-    return float(np.quantile(np.abs(residuals), level, method="higher"))
+    rank = int(np.ceil((n + 1) * coverage))
+    if rank > n:
+        raise ValueError("Insufficient residuals for a finite interval at this coverage")
+    return float(np.partition(np.abs(residuals), rank - 1)[rank - 1])
 
 
 def _climatology(train: pd.DataFrame) -> dict[int, float]:
@@ -99,8 +104,10 @@ def train_bundle(
         fitted[name] = model
         validation_mae[name] = float(mean_absolute_error(y_val, model.predict(x_val)))
 
-    validation_mae["persistence"] = float(
-        mean_absolute_error(y_val, validation["current_TXK"])
+    available = validation["current_TXK"].notna()
+    validation_mae["persistence"] = (
+        float(mean_absolute_error(y_val[available], validation.loc[available, "current_TXK"]))
+        if available.any() else float("nan")
     )
     climatology = _climatology(train)
     validation_mae["seasonal_climatology"] = float(

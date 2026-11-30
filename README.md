@@ -11,6 +11,12 @@ I built the daily data pipeline, compared the forecasts with persistence and sea
 
 ![Heat-risk dashboard](outputs/heat_risk_dashboard.png)
 
+## Operational monitoring upgrade
+
+The upgrade fixes missing-calendar-day target alignment and adds data-age, rolling-error, interval-coverage and probability-reliability checks. It preserves the historical results below and adds an exploratory delayed-label interval replay, with matched denominators and illustrative decision costs.
+
+Run `python -m heatrisk.monitoring --as-of 2026-11-30 --output-dir /tmp/heat-monitor`. See the [operational guide](docs/operations.md) for methodology, output definitions, practice exercises, interview answers and CV wording. CI generates a monitoring dashboard and downloadable report artifact from the real archived predictions; no live warning delivery is enabled.
+
 ## Data
 
 Daily observations from the DWD Climate Data Center, merging the historical and recent archives for station 00917 (Darmstadt). The checked-in run covers 1 August 1995 to 16 August 2026. Seven variables are used: daily maximum, minimum and mean temperature, relative humidity, precipitation, sunshine duration and vapour pressure. DWD's `-999` code is treated as missing, and where the two archives overlap the recent record is kept. Details are in the [data card](docs/data_card.md).
@@ -29,7 +35,7 @@ Daily observations from the DWD Climate Data Center, merging the historical and 
 
 **Temperature model** ([`modeling.py`](src/heatrisk/modeling.py)). Ridge regression (with cross-validated $\alpha$) and histogram gradient boosting are fitted on the training set, and the one with lower validation MAE is kept. Persistence ($\hat T_{t+1} = T_t$) and a day-of-year climatology from the training years are reported as baselines.
 
-**Prediction interval.** With validation residuals $r_i = y_i - \hat y_i$, $i = 1, \dots, n$, the interval is $\hat y \pm q$, where $q$ is the $\lceil (n+1)(1-\alpha) \rceil / n$ empirical quantile of $|r_i|$, using NumPy's `higher` quantile rule and $\alpha = 0.2$. This uses a split-conformal calibration recipe. Model selection and calibration share the validation period, and daily weather observations are serially dependent, so the standard coverage guarantee does not apply. Coverage is measured on the holdout.
+**Prediction interval.** With validation residuals $r_i = y_i - \hat y_i$, $i = 1, \dots, n$, the interval is $\hat y \pm q$, where $q$ is the $\lceil (n+1)(1-\alpha) \rceil / n$ empirical quantile of $|r_i|$, using NumPy's `higher` quantile rule and $\alpha = 0.2$. This describes the archived run's split-conformal calibration recipe. New runs use the exact kth order statistic, k = ceil((n+1)*coverage), and reject insufficient or invalid residual samples. Model selection and calibration share the validation period, and daily weather observations are serially dependent, so the standard coverage guarantee does not apply. Coverage is measured on the holdout.
 
 **Hot-day classifier.** A separate class-weighted logistic regression on the same features estimates $P(T_{\max,t+1} \ge 30\,^\circ\mathrm{C})$. Its decision threshold is the value in $\{0.050, 0.055, \dots, 0.950\}$ that maximises $F_2$ on the validation set, so a missed hot day counts more than a false alarm.
 

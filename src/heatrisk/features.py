@@ -18,7 +18,14 @@ def build_supervised(
     if missing:
         raise ValueError(f"Missing weather columns: {missing}")
 
-    data = daily.sort_index().copy()
+    if not isinstance(daily.index, pd.DatetimeIndex) or daily.empty:
+        raise ValueError("Nonempty daily DatetimeIndex required")
+    if daily.index.hasnans or daily.index.has_duplicates or daily.index.tz is not None:
+        raise ValueError("Unique, timezone-naive daily dates required")
+    if not daily.index.equals(daily.index.normalize()):
+        raise ValueError("Dates must be normalized to midnight")
+    # Positional shifts only represent calendar days after restoring missing dates.
+    data = daily.sort_index().asfreq("D").copy()
     features = pd.DataFrame(index=data.index)
     for column in WEATHER_COLUMNS:
         features[f"current_{column}"] = data[column]

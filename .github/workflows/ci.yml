@@ -3,10 +3,17 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
+      OMP_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,4 +23,28 @@ jobs:
       - run: python -m pip install -e .
       - run: python -m unittest discover -s tests -v
       - run: python -m heatrisk.cli demo --output-dir /tmp/heat-risk-demo
-
+      - name: Reproduce archived forecast monitoring
+        run: python -m heatrisk.monitoring --as-of 2026-11-30 --output-dir /tmp/heat-monitor
+      - name: Verify preserved historical metrics and publish review data
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          old = json.loads(Path("outputs/metrics.json").read_text())["holdout_metrics"]
+          new = json.loads(Path("/tmp/heat-monitor/summary.json").read_text())
+          assert abs(new["mae_c"] - old["temperature_mae_c"]) < 1e-10
+          assert abs(new["fixed_coverage"] - old["interval_80_coverage"]) < 1e-10
+          assert new["rows"] == old["holdout_days"]
+          assert new["true_positives"] + new["false_negatives"] == old["holdout_hot_days"]
+          assert new["matched_days"] > 0
+          print("AUDIT_EXPORT=" + json.dumps({
+              p.name: p.read_text() for p in Path("/tmp/heat-monitor").iterdir()
+              if p.name in ["summary.json", "monthly.csv", "reliability.csv",
+                            "decision_scenarios.csv", "executive_report.md"]
+          }))
+          PY
+          git diff --exit-code outputs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heat-risk-monitoring
+          path: /tmp/heat-monitor/
