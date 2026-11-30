@@ -73,7 +73,7 @@ def _conformal_radius(residuals: np.ndarray, coverage: float) -> float:
 
 def _climatology(train: pd.DataFrame) -> dict[int, float]:
     return (
-        train.assign(doy=pd.to_datetime(train["target_date"]).dt.dayofyear)
+        train.assign(doy=pd.to_datetime(train["target_date"]).dt.day_of_year)
         .groupby("doy")["target_tmax"]
         .mean()
         .to_dict()
@@ -81,7 +81,7 @@ def _climatology(train: pd.DataFrame) -> dict[int, float]:
 
 
 def climatology_predict(frame: pd.DataFrame, mapping: dict[int, float]) -> np.ndarray:
-    days = pd.to_datetime(frame["target_date"]).dt.dayofyear
+    days = pd.to_datetime(frame["target_date"]).dt.day_of_year
     fallback = float(np.mean(list(mapping.values())))
     return days.map(mapping).fillna(fallback).to_numpy()
 

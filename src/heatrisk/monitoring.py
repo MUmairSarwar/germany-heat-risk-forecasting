@@ -194,6 +194,7 @@ def run(input_path: Path, output_dir: Path, as_of: str) -> dict:
                 title="Archived classifier reliability (no probability recalibration)",
                 xlim=(0, 1), ylim=(0, 1))
     fig.savefig(output_dir / "monitoring.svg", metadata={"Date": None})
+    fig.savefig(output_dir / "monitoring.png", dpi=110)
     plt.close(fig)
     report = ["# Heat-risk operational review", "",
               "Archived forecast replay, not a live warning service.", "",

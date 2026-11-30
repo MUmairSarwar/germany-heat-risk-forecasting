@@ -40,7 +40,7 @@ def build_supervised(
             features[f"{column}_std_{window}"] = data[column].rolling(window).std()
 
     target_date = features.index + pd.Timedelta(days=1)
-    day = target_date.dayofyear.to_numpy()
+    day = target_date.day_of_year.to_numpy()
     for harmonic in (1, 2, 3):
         angle = 2.0 * np.pi * harmonic * day / 365.2425
         features[f"sin_doy_{harmonic}"] = np.sin(angle)

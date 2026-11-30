@@ -118,6 +118,7 @@ class MonitoringTests(unittest.TestCase):
         ]
         for col, value in mutations:
             frame = predictions()
+            frame[col] = frame[col].astype(float)
             frame.loc[0, col] = value
             with self.subTest(col=col, value=value), self.assertRaises(ValueError):
                 validate_predictions(frame)

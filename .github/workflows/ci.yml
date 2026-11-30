@@ -28,7 +28,7 @@ jobs:
       - name: Verify preserved historical metrics and publish review data
         run: |
           python - <<'PY'
-          import json
+          import json, base64
           from pathlib import Path
           old = json.loads(Path("outputs/metrics.json").read_text())["holdout_metrics"]
           new = json.loads(Path("/tmp/heat-monitor/summary.json").read_text())
@@ -40,8 +40,9 @@ jobs:
           print("AUDIT_EXPORT=" + json.dumps({
               p.name: p.read_text() for p in Path("/tmp/heat-monitor").iterdir()
               if p.name in ["summary.json", "monthly.csv", "reliability.csv",
-                            "decision_scenarios.csv", "executive_report.md"]
+                            "decision_scenarios.csv", "executive_report.md", "monitoring.svg"]
           }))
+          print("PREVIEW_PNG=" + base64.b64encode(Path("/tmp/heat-monitor/monitoring.png").read_bytes()).decode())
           PY
           git diff --exit-code outputs
       - uses: actions/upload-artifact@v4
