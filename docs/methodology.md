@@ -41,3 +41,9 @@ Annual hot-day counts are summarised with a Theil–Sen slope, the median of all
 pairwise slopes. A deterministic bootstrap gives a descriptive 95% interval. This
 is an exploratory trend, not a causal attribution study.
 
+
+## Operational extension
+
+New runs use the exact kth ordered absolute residual, k = ceil((n+1)*coverage), and reject insufficient samples rather than presenting an unsupported finite radius. The previously published predictions used the archived quantile convention and are preserved.
+
+See [operations.md](operations.md) for the delayed-label replay, window definitions, matched comparisons, monitoring controls and deployment limitations. Reindexing to a complete daily calendar makes lags and next-day labels correspond to elapsed days.
