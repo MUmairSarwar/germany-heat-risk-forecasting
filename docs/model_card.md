@@ -28,3 +28,11 @@ using holdout labels.
 - Rare-event metrics vary substantially from year to year.
 - The one-day-ahead setup uses end-of-day observations and is not an operational
   morning forecast.
+
+## Monitoring extension
+
+The archived forecasts remain unchanged. The separate exploratory replay uses earlier evaluation labels as they become available under an assumed one-day reporting delay. It is not a newly untouched holdout or a refitted operational model. The monitoring report includes matched denominators, interval width, probability reliability and data age.
+
+Feature timing assumes end-of-day observations are available; actual DWD publication timestamps were not recorded. The reporting-delay assumption in the replay controls residual availability only and does not establish operational availability of the original weather features.
+
+Historical undercoverage alone is not proof of distribution shift. Seasonal variation, missing records and sampling variability also need investigation. Planning-review flags and illustrative costs are for research demonstrations, not medical or occupational-safety decisions.

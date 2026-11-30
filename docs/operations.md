@@ -14,7 +14,7 @@ The monitoring module also runs offline directly against the checked-in historic
 
 ## Reproduce
 
-Install with python -m pip install -e . and run:
+For the tested versions, install with python -m pip install -e . -c constraints-reproduce.txt and run:
 
 ~~~bash
 python -m unittest discover -s tests -v
@@ -26,7 +26,7 @@ The fixed as-of date reproduces this review. For a new operational review, suppl
 
 Run heat-risk run --output-dir /tmp/new-heat-run to download current observations and train again without overwriting the published outputs. This separate command requires network access. No new live-data training results are claimed in this upgrade.
 
-CI runs existing and new tests, a synthetic train/predict integration test, the dashboard smoke test and the real archived-prediction monitor. It reconciles the old aggregate MAE, coverage and counts, then publishes a downloadable monitoring artifact. The same workflow is manually runnable in Actions. No daily schedule or external warning delivery is enabled: a frozen archive should not be advertised as a live forecast service.
+The published upgrade passed 25 tests on the GitHub runner. CI runs existing and new tests, a synthetic train/predict integration test, the dashboard smoke test and the real archived-prediction monitor. It reconciles the old aggregate MAE, coverage and counts, then publishes a downloadable monitoring artifact. The same workflow is manually runnable in Actions. No daily schedule or external warning delivery is enabled: a frozen archive should not be advertised as a live forecast service.
 
 ## Walk through the mathematics
 
@@ -117,3 +117,13 @@ LinkedIn: I extended my Darmstadt forecasting project with checks for missing da
 [suena Data Scientist Forecasting, Hamburg/remote](https://suena-energy.jobs.personio.de/job/2533530) emphasizes reliable forecasting workflows, non-stationary series, Python/SQL and usable visualizations. It asks for four or more years of forecasting experience and energy-market expertise. Treat it as a requirements benchmark and a stretch opportunity, not a claimed strong match.
 
 Publication dates were not established, so these are not a verified last-ten-days application shortlist. No application or message was sent.
+
+## Verified findings and files
+
+The 558-row archive contains 35 missing calendar dates and ends on 16 August 2026. As of 30 November it is 106 days old. The replay has 527 eligible matched rows: fixed coverage is 72.11%, adaptive coverage is 79.89%; widths are 6.14 C and 7.18 C respectively. No statistical significance claim is made.
+
+The original classifier catches 65 of 66 hot days with 58 false alarms. Reliability bins indicate overconfident probabilities in this archive, so the probabilities are not advertised as calibrated. Recent 30-day fixed coverage is 43.33%, and recent MAE is 3.29 C versus 2.39 C in the preceding 90 days. All three configured review flags trigger. These results justify further prospective evaluation, not operational deployment.
+
+Modified files: features.py, modeling.py, CI workflow, README and existing data/model/methodology cards. Added files: monitoring.py, test_operations.py, this guide, reproduction constraints and the monitoring summary, monthly/reliability/scenario tables, report and SVG preview. The full per-date replay and PNG preview are in the CI artifact and can be regenerated.
+
+The original dashboard, metrics, forecasts and trend outputs are preserved. No fresh DWD retraining was executed for this upgrade; tests exercise model training with synthetic data and monitoring with the real archived prediction table.

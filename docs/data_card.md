@@ -31,3 +31,9 @@ One station cannot represent every neighbourhood or the urban heat-island effect
 Observations can be missing, corrected, or revised by DWD. The project predicts a
 station-level meteorological indicator; it does not contain medical outcomes and
 cannot estimate individual health risk.
+
+## Calendar integrity
+
+Feature generation now restores every calendar day between the first and last observation before applying shifts and rolling windows. Newly inserted weather values remain missing. This prevents a next-available observation from being silently interpreted as a next-day target.
+
+The archived prediction table has 35 absent calendar dates across its evaluated span. That observation does not establish which raw-source dates were absent: missing labels and other filtering can also remove evaluation rows. The monitoring report preserves these gaps and counts them explicitly.

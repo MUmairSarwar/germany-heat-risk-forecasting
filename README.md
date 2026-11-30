@@ -17,6 +17,12 @@ The upgrade fixes missing-calendar-day target alignment and adds data-age, rolli
 
 Run `python -m heatrisk.monitoring --as-of 2026-11-30 --output-dir /tmp/heat-monitor`. See the [operational guide](docs/operations.md) for methodology, output definitions, practice exercises, interview answers and CV wording. CI generates a monitoring dashboard and downloadable report artifact from the real archived predictions; no live warning delivery is enabled.
 
+The [verified operational report](outputs/monitoring/executive_report.md) records 558 archived forecasts and 35 absent calendar dates in that prediction table. On 527 matched eligible days, prior-label interval replay covers **79.9%** versus **72.1%** for the archived fixed interval, with mean width **7.18°C** versus **6.14°C**. The most recent 30 evaluated days have only **43.3%** fixed-interval coverage. This is exploratory monitoring of old forecasts, not a replacement for a new prospective evaluation.
+
+![Monitoring coverage and probability reliability](outputs/monitoring/monitoring.svg)
+
+Validation: **25 tests passed in GitHub CI**, including synthetic training/inference and future-label invariance. The archived MAE and coverage reconcile exactly with the original metrics. [Reproduction constraints](constraints-reproduce.txt) record the tested scientific-library versions.
+
 ## Data
 
 Daily observations from the DWD Climate Data Center, merging the historical and recent archives for station 00917 (Darmstadt). The checked-in run covers 1 August 1995 to 16 August 2026. Seven variables are used: daily maximum, minimum and mean temperature, relative humidity, precipitation, sunshine duration and vapour pressure. DWD's `-999` code is treated as missing, and where the two archives overlap the recent record is kept. Details are in the [data card](docs/data_card.md).
